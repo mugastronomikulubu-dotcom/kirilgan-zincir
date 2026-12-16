@@ -263,7 +263,7 @@ git push -u origin main
 
 ### Logolar
 
-`assets/logos/` klasöründeki dosyalar Canva'daki özgün tasarımlardan PNG olarak dışa aktarılmıştır. Yeniden çizilmedi; renkleri ve oranları değiştirilmedi. Yalnızca çevredeki tamamen şeffaf boşluk kırpıldı.
+`assets/logos/` klasöründeki dosyalar Canva'daki özgün tasarımlardan PNG olarak dışa aktarılmıştır. Yeniden çizilmedi; renkleri ve oranları değiştirilmedi. Yalnızca çevredeki tamamen şeffaf boşluk kırpıldı; paydaş şeridi, aynı satırın tekrarlandığı sayfadan ilk satır kesilerek alındı.
 
 | Dosya | Canva tasarımı | Kullanım |
 |---|---|---|
@@ -272,7 +272,7 @@ git push -u origin main
 | `project-light.png` | Kırılgan Zincir … Dikey & Yatay Logo, s. 2 (renkli, yatay) | Üst alan |
 | `project-vertical.png` | Kırılgan Zincir … Dikey & Yatay Logo, s. 1 (renkli, dikey) | Yedek |
 | `project-dark.png` | Kırılgan Zincir … Dikey & Yatay Logo, s. 10 (beyaz, yatay) | Koyu zemin |
-| `joint-light.png` | G.K X Kırılgan Zincir Logo Şablonu, s. 4 (paydaş şeridi) | Sayfa altı |
+| `joint-light.png` | G.K X Kırılgan Zincir Logo Şablonu, s. 1, ilk satır (paydaş şeridi) | Sayfa altı |
 
 Panelden yüklenen logolar bu dosyaların yerine geçer. "Varsayılana dön" düğmesi yüklenen dosyayı siler ve bu dosyalara geri döner.
 
@@ -344,7 +344,7 @@ createdb kz                 # boş veritabanı
 node tests/run-all.mjs      # PGHOST / PGPORT / PGUSER ortam değişkenleriyle
 ```
 
-**Çalıştırılan testler: 122 / 122 başarılı.** Ayrıntılı liste için teslim notuna bakın. Özet:
+**Çalıştırılan testler: 123 / 123 başarılı.** Ayrıntılı liste için teslim notuna bakın. Özet:
 
 - **İstemci–sunucu eşliği (7):** 400 rastgele yanıtta puanlar, metin katkıları, eşleşen kelimeler ve atama sonuçları birebir aynı. Türkçe büyük/küçük harf normalizasyonu da aynı.
 - **Veritabanı (62):**
@@ -353,7 +353,7 @@ node tests/run-all.mjs      # PGHOST / PGPORT / PGUSER ortam değişkenleriyle
   - RLS: anon ve yönetici olmayan kullanıcı tabloları okuyamaz ya da yazamaz, kendini yönetici yapamaz.
   - Düzenleme (atama korunarak ve yeniden atanarak), manuel değişiklik, silme onayı, sıfırlama.
   - Ayarlar, kayıt kodu, logo yolu doğrulaması, depolama politikaları, işlem geçmişi.
-- **Arayüz (53):** Gerçek HTML ve JS gerçek veritabanına bağlanarak (jsdom) sınandı.
+- **Arayüz (54):** Gerçek HTML ve JS gerçek veritabanına bağlanarak (jsdom) sınandı.
   - Form doğrulamaları ve kayıt.
   - Sayfa yenilenince sonucun korunması.
   - Bağlantı kesilince hata mesajı ve "Yeniden dene".
