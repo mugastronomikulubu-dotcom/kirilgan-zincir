@@ -2,7 +2,7 @@
 
 **Kırılgan Zincir: Gıda, İklim ve Ortak Karar Simülasyonu** için katılımcı kayıt ve aktör yerleştirme uygulaması.
 
-Katılımcılar hesap açmadan, uygulama indirmeden, doğrudan tarayıcıdan kayıt olur. İki kısa soruya verdikleri yanıtlara göre beş aktörden birine yerleştirilirler. Her aktörde 6, toplamda 30 kişilik yer vardır. Yöneticiler ayrı bir panelden kayıtları yönetir.
+Katılımcılar hesap açmadan, uygulama indirmeden, doğrudan tarayıcıdan kayıt olur. İki kısa soruya verdikleri yanıtlara göre beş aktörden birine yerleştirilirler. Her aktörde 5, toplamda 25 kişilik yer vardır. Yöneticiler ayrı bir panelden kayıtları yönetir.
 
 - **Barındırma:** GitHub Pages. Yalnızca statik dosyalardan oluşur, sunucu kurulumu gerekmez.
 - **Veritabanı ve yönetici girişi:** Supabase. PostgreSQL ve Auth ücretsiz planda yeterlidir.
@@ -52,7 +52,7 @@ admin.html  → yönetici paneli  ──Auth─▶ e-posta + şifre girişi
 
 - **Puanlama ve atama sunucuda yapılır.** Tarayıcıdaki `js/assignment.js` aynı kuralların kopyasıdır ve yalnızca form doğrulamasında kullanılır. Bir katılımcı kodu değiştirse bile kendi aktörünü seçemez.
 - **Katılımcıların tablolara doğrudan erişimi yoktur.** Yalnızca üç fonksiyonu çağırabilirler.
-- **Eşzamanlı kayıt güvenliği:** Kayıt ve yönetici işlemleri tek bir PostgreSQL danışma kilidiyle (advisory lock) sıraya alınır. Ayrıca bir tetikleyici 6 ve 30 sınırlarını veritabanı düzeyinde ikinci kez denetler.
+- **Eşzamanlı kayıt güvenliği:** Kayıt ve yönetici işlemleri tek bir PostgreSQL danışma kilidiyle (advisory lock) sıraya alınır. Ayrıca bir tetikleyici 5 ve 25 sınırlarını veritabanı düzeyinde ikinci kez denetler.
 
 ## Klasör yapısı
 
@@ -297,7 +297,7 @@ Kurallar önceki sürümle aynıdır. Testlerde 9 seçim kombinasyonunun hepsi a
 5. **Kontenjan:**
    - En yüksek puanlı aktörde yer varsa oraya atanır.
    - Yoksa bir sonraki aktöre geçilir. Bu durumda ilk tercih ve nihai aktör ayrı ayrı kaydedilir ve gerekçede belirtilir.
-   - 30 kişi dolunca yeni kayıt kabul edilmez.
+   - 25 kişi dolunca yeni kayıt kabul edilmez.
 
 **Önceki sürüme göre iyileştirmeler** (sonuçları değiştiren bir kural değişikliği yoktur):
 
@@ -349,7 +349,7 @@ node tests/run-all.mjs      # PGHOST / PGPORT / PGUSER ortam değişkenleriyle
 - **İstemci–sunucu eşliği (7):** 400 rastgele yanıtta puanlar, metin katkıları, eşleşen kelimeler ve atama sonuçları birebir aynı. Türkçe büyük/küçük harf normalizasyonu da aynı.
 - **Veritabanı (62):**
   - Kayıt, tekrar kayıt, boş/geçersiz/uzun girdiler.
-  - 40 eşzamanlı kayıt denemesi: toplam 30'u aşmadı, fazlası "kontenjan doldu" ile reddedildi, her aktör en fazla 6.
+  - 40 eşzamanlı kayıt denemesi: toplam 25'i aşmadı, fazlası "kontenjan doldu" ile reddedildi, her aktör en fazla 5.
   - RLS: anon ve yönetici olmayan kullanıcı tabloları okuyamaz ya da yazamaz, kendini yönetici yapamaz.
   - Düzenleme (atama korunarak ve yeniden atanarak), manuel değişiklik, silme onayı, sıfırlama.
   - Ayarlar, kayıt kodu, logo yolu doğrulaması, depolama politikaları, işlem geçmişi.
@@ -424,7 +424,7 @@ Kurulumdan sonra [Sorun giderme](#sorun-giderme) bölümündeki kısa kontrol li
 
 **Kurulumdan sonra 5 dakikalık kontrol listesi:**
 
-1. Katılımcı sayfası "Kalan yer: 30 / 30" gösteriyor mu?
+1. Katılımcı sayfası "Kalan yer: 25 / 25" gösteriyor mu?
 2. Kendi adınızla deneme kaydı yapın. Sonuç ekranı geliyor mu, sayfa yenilenince sonuç kalıyor mu?
 3. Aynı ad ve sınıfla tekrar deneyin. Engelleniyor mu?
 4. `admin.html` ile giriş yapın. Deneme kaydı listede görünüyor mu? CSV ve Excel iniyor mu?
