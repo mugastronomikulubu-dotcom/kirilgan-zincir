@@ -83,7 +83,7 @@ export async function select(table, build = q => q) {
 export const LOGO_SLOTS = [
   { key: "club", name: "Gastronomi Kulübü logosu", use: "Sayfa üst alanında" },
   { key: "project", name: "Kırılgan Zincir proje logosu", use: "Sayfa üst alanında" },
-  { key: "joint", name: "Gastronomi Kulübü × Kırılgan Zincir ortak logosu", use: "Sayfa alt bilgisinde" }
+  { key: "joint", name: "Paydaş logo şeridi (GSB, ÜNİDES, Munzur Üniversitesi, Gastronomi Kulübü)", use: "Sayfa alt bilgisinde" }
 ];
 export const LOGO_VARIANTS = [
   { key: "light", name: "Açık zemin (renkli)" },
