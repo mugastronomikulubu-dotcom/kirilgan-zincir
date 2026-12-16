@@ -24,14 +24,14 @@ await p.query("insert into public.admins (user_id) values ($1)", [ADMIN.id]);
 
 let offline = false;
 const downloads = [];
-function open(page, { config = true, storage = {}, nolib = false } = {}) {
+function open(page, { config = true, storage = {}, nolib = false, hash = "", session = null, resets } = {}) {
   const html = readFileSync(root + page, "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
-  const dom = new JSDOM(html, { url: "https://ornek.github.io/kirilgan-zincir/" + page, runScripts: "outside-only", pretendToBeVisual: true });
+  const dom = new JSDOM(html, { url: "https://ornek.github.io/kirilgan-zincir/" + page + hash, runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window;
   for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v);
   w.scrollTo = () => {};
   w.KZ_CONFIG = config ? { supabaseUrl: "https://ornekproje.supabase.co", supabaseAnonKey: "ornek-anon-anahtar-0123456789abcdef" } : { supabaseUrl: "", supabaseAnonKey: "" };
-  if (!nolib) w.supabase = makeFakeSupabase(p, [ADMIN, USER], { offline: () => offline });
+  if (!nolib) w.supabase = makeFakeSupabase(p, [ADMIN, USER], { offline: () => offline, session, resets });
   w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
   w.URL.createObjectURL = b => { downloads.push(b); return "blob:test"; };
   w.URL.revokeObjectURL = () => {};
@@ -238,6 +238,25 @@ await answerDialog(a, true, "SIFIRLA");
 check("Tüm kayıtları sil (SIFIRLA onayıyla)", await waitFor(async () => (await p.query("select count(*)::int n from public.participants")).rows[0].n === 0));
 $(a, "#logout").click();
 check("Çıkış yapınca panel kapanır", await waitFor(() => vis(a, "#view-login") && !vis(a, "#view-app")));
+
+// Davet / şifre sıfırlama bağlantısıyla gelen yönetici şifresini belirler
+const inv = open("admin.html", { hash: "#access_token=x&refresh_token=y&type=invite", session: { user: { id: ADMIN.id, email: ADMIN.email }, access_token: "test" } });
+check("Davet bağlantısıyla gelince 'Şifrenizi belirleyin' ekranı açılır", await waitFor(() => vis(inv, "#view-setpass")) && !vis(inv, "#view-app"));
+type(inv, "#sp-pass", "yeni-sifre-2026"); type(inv, "#sp-pass2", "baska-sifre-2026"); submit(inv, "#setpass-form");
+check("Şifre belirleme: iki şifre farklıysa açık hata", /aynı değil/.test(txt(inv, "#setpass-err")) && vis(inv, "#view-setpass"));
+type(inv, "#sp-pass", "kisa"); type(inv, "#sp-pass2", "kisa"); submit(inv, "#setpass-form");
+check("Şifre belirleme: 8 karakterden kısa şifre reddedilir", /en az 8/.test(txt(inv, "#setpass-err")));
+type(inv, "#sp-pass", "yeni-sifre-2026"); type(inv, "#sp-pass2", "yeni-sifre-2026"); submit(inv, "#setpass-form");
+check("Şifre kaydedilince panel açılır ve yeni şifre geçerli olur", await waitFor(() => vis(inv, "#view-app")) && ADMIN.password === "yeni-sifre-2026");
+const rec = open("admin.html", { hash: "#access_token=x&type=recovery", session: { user: { id: USER.id, email: USER.email }, access_token: "test" } });
+check("Şifre sıfırlama bağlantısında da şifre ekranı açılır (panel atlanmaz)", await waitFor(() => vis(rec, "#view-setpass")) && !vis(rec, "#view-denied"));
+const resets = [];
+const fg = open("admin.html", { resets });
+await waitFor(() => vis(fg, "#view-login"));
+$(fg, "#forgot-btn").click();
+check("Şifremi unuttum: e-posta yazılmadan uyarı verir", /e-posta adresinizi/.test(txt(fg, "#forgot-msg")) && resets.length === 0);
+type(fg, "#l-email", ADMIN.email); $(fg, "#forgot-btn").click();
+check("Şifremi unuttum: sıfırlama e-postası istenir, bağlantı yönetici sayfasına döner", await waitFor(() => resets.length === 1 && /gönderildi/.test(txt(fg, "#forgot-msg"))) && resets[0].email === ADMIN.email && resets[0].redirectTo === "https://ornek.github.io/kirilgan-zincir/admin.html");
 
 async function load(win) { await sleep(150); }
 function readBlob(win, b, kind) { return new Promise((ok, no) => { const r = new win.FileReader(); r.onload = () => ok(r.result); r.onerror = no; kind === "text" ? r.readAsText(b) : r.readAsArrayBuffer(b); }); }

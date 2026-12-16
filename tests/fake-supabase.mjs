@@ -4,7 +4,7 @@
 import { as } from "./helpers.mjs";
 
 export function makeFakeSupabase(pool, users, opts = {}) {
-  let session = null;
+  let session = opts.session || null;
   const listeners = new Set();
   const role = () => session ? ["authenticated", session.user.id] : ["anon", null];
   const run = async (sql, params) => {
@@ -42,6 +42,13 @@ export function makeFakeSupabase(pool, users, opts = {}) {
       listeners.forEach(l => l("SIGNED_IN", session));
       return { data: { session }, error: null };
     },
+    async updateUser({ password }) {
+      if (!session) return { data: null, error: { message: "Auth session missing!" } };
+      if (!password || password.length < 6) return { data: null, error: { message: "Password should be at least 6 characters." } };
+      const u = users.find(x => x.id === session.user.id); if (u) u.password = password;
+      return { data: { user: session.user }, error: null };
+    },
+    async resetPasswordForEmail(email, o = {}) { (opts.resets || []).push({ email, redirectTo: o.redirectTo }); return { data: {}, error: null }; },
     async signOut() { session = null; listeners.forEach(l => l("SIGNED_OUT", null)); return { error: null }; },
     onAuthStateChange(cb) { listeners.add(cb); return { data: { subscription: { unsubscribe: () => listeners.delete(cb) } } }; }
   };
