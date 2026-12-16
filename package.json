@@ -1,0 +1,16 @@
+{
+  "name": "kirilgan-zincir",
+  "private": true,
+  "type": "module",
+  "description": "Kırılgan Zincir – Aktör Belirleme Sistemi (GitHub Pages + Supabase)",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tests/run-all.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2",
+    "jsdom": "^24.1.3",
+    "pg": "^8.23.1",
+    "xlsx": "^0.18.5"
+  }
+}
