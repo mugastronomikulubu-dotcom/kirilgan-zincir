@@ -253,3 +253,5 @@ dialog.confirm .actions { justify-content: flex-end; }
 .login h1 { font-size: 26px; margin-bottom: 6px; }
 .login p { color: var(--muted); margin-bottom: 24px; }
 .login .back { margin: 20px 0 0; font-size: 14px; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+.login #forgot-msg { margin-top: 12px; }
