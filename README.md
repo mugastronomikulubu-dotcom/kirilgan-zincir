@@ -199,7 +199,7 @@ Supabase ayarlanıp `js/config.js` doldurulana kadar sayfa "Uygulama henüz yap�
 
 ### Logolar
 
-Logolar bu depoya henüz yüklenmedi. Claude'un GitHub bağlantısı yalnızca metin dosyası yazabildiği için PNG dosyalarını sizin eklemeniz gerekiyor. Logolar eklenmeden de site çalışır; yalnızca logo alanları boş görünür.
+Logolar `assets/logos/` klasörüne yüklendi. Bir logoyu değiştirmek isterseniz aynı adla yeniden yükleyin; dosya eksik olsa bile site çalışır, yalnızca o logo alanı boş görünür.
 
 1. Depoda `assets/logos` klasörünü açın.
 2. **Add file → Upload files** ile PNG dosyalarını sürükleyin. Dosya adları `assets/logos/README.md` dosyasındaki tabloyla aynı olmalı.
