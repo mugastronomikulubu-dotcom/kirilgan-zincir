@@ -10,6 +10,6 @@
 //  "service_role" / "secret" anahtarını BURAYA YA DA DEPOYA ASLA KOYMAYIN.
 // =====================================================================
 window.KZ_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://qaoskstclxwypjkfdmgo.supabase.co",
+  supabaseAnonKey: "sb_publishable_CLmoUStplbnsr7lQZ52hqA_CV_LBkym"
 };
