@@ -59,6 +59,7 @@ img { max-width: 100%; }
 .footer-inner { max-width: 1120px; margin: 0 auto; padding: 22px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; justify-content: space-between; }
 .footer .joint { height: auto; width: min(460px, 100%); display: block; }
 .footer small { color: var(--muted); font-size: 13px; }
+.footer .support { order: 3; flex-basis: 100%; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink); font-size: 14px; line-height: 1.5; }
 .footer a { font-size: 14px; color: var(--muted); }
 
 /* ---------- Adımlar ---------- */
