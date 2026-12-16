@@ -37,7 +37,7 @@ Dış kaynaklar (derleme adımı yoktur):
 - **SheetJS 0.18.5:** Yalnızca Excel indirirken jsDelivr üzerinden yüklenir.
 - **Poppins:** Google Fonts üzerinden yüklenir.
 
-Kütüphaneler `integrity` (SRI) özetiyle yüklenir: CDN'deki dosya değişirse tarayıcı çalıştırmaz. Bu özetleri GitHub Actions her gönderimde gerçek CDN dosyalarıyla karşılaştırır. Bir okul ağı `cdn.jsdelivr.net` adresini engellerse sayfa bunu açıkça bildirir.
+Kütüphaneler `integrity` (SRI) özetiyle yüklenir: CDN'deki dosya değişirse tarayıcı çalıştırmaz. Bu özetler npm paketlerindeki aynı dosyalarla karşılaştırılarak doğrulandı; `tests/check-sri.mjs` aynı denetimi doğrudan jsDelivr üzerinden yapar. Bir okul ağı `cdn.jsdelivr.net` adresini engellerse sayfa bunu açıkça bildirir.
 
 ```
 Tarayıcı (GitHub Pages)                 Supabase
@@ -75,7 +75,6 @@ kirilgan-zincir/
 ├── supabase/schema.sql     ← Veritabanı kurulumu (tek dosya)
 ├── tools/config.json       Kural yapılandırması (tek kaynak) + build.mjs
 ├── tests/                  Otomatik testler (yayın için gerekli değil)
-├── .github/workflows/      Her gönderimde testleri çalıştıran GitHub Actions iş akışı
 ├── package.json            Yalnızca geliştirme/test komutları
 ├── .nojekyll
 └── .gitignore
@@ -337,7 +336,7 @@ Kurallar önceki sürümle aynıdır. Testlerde 9 seçim kombinasyonunun hepsi a
 
 ## Testler
 
-Testler her gönderimde **GitHub Actions** ile otomatik çalışır. Sonuçları deponun **Actions** sekmesinde görebilirsiniz. Testler aynı zamanda yerel bir PostgreSQL 16 üzerinde, Supabase'in `auth`/`storage` şemalarını ve `anon`/`authenticated` rollerini taklit eden `tests/supabase-stub.sql` ile çalıştırıldı. Gerçek `supabase/schema.sql` dosyası kullanıldı.
+Testler yerel bir PostgreSQL 16 üzerinde, Supabase'in `auth`/`storage` şemalarını ve `anon`/`authenticated` rollerini taklit eden `tests/supabase-stub.sql` ile çalıştırıldı. Gerçek `supabase/schema.sql` dosyası kullanıldı.
 
 ```bash
 npm install                 # yalnızca test araçları (pg, jsdom, esbuild, xlsx)
@@ -354,7 +353,7 @@ node tests/run-all.mjs      # PGHOST / PGPORT / PGUSER ortam değişkenleriyle
   - RLS: anon ve yönetici olmayan kullanıcı tabloları okuyamaz ya da yazamaz, kendini yönetici yapamaz.
   - Düzenleme (atama korunarak ve yeniden atanarak), manuel değişiklik, silme onayı, sıfırlama.
   - Ayarlar, kayıt kodu, logo yolu doğrulaması, depolama politikaları, işlem geçmişi.
-- **Arayüz (46):** Gerçek HTML ve JS gerçek veritabanına bağlanarak (jsdom) sınamlı.
+- **Arayüz (46):** Gerçek HTML ve JS gerçek veritabanına bağlanarak (jsdom) sınandı.
   - Form doğrulamaları ve kayıt.
   - Sayfa yenilenince sonucun korunması.
   - Bağlantı kesilince hata mesajı ve "Yeniden dene".
@@ -363,6 +362,51 @@ node tests/run-all.mjs      # PGHOST / PGPORT / PGUSER ortam değişkenleriyle
   - CSV (BOM, formül koruması) ve Excel (3 sayfa, formülsüz).
   - Kayıt kapatma, kayıt kodu.
   - Logo yükleme (tür/boyut sınırları), işlem geçmişi, sıfırlama, çıkış.
+
+### Otomatik testler (GitHub Actions) — isteğe bağlı, elle eklenir
+
+Claude'un GitHub bağlantısının iş akışı dosyası yazma izni olmadığı için (`.github/workflows/` klasörüne yazma GitHub tarafından reddedildi) bu dosya depoya eklenemedi. Eklemek isterseniz depoda **Add file → Create new file** deyin, ad olarak `.github/workflows/tests.yml` yazın ve aşağıdaki içeriği yapıştırıp **Commit changes** düğmesine basın. Ardından testler her gönderimde çalışır ve sonuçlar **Actions** sekmesinde görünür. Site bu dosya olmadan da çalışır.
+
+```yaml
+name: Testler
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kz
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: kz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test araçlarını kur
+        run: npm install --no-audit --no-fund
+      - name: Kural yapılandırması senkron mu
+        run: node tools/build.mjs --check
+      - name: Testler (eşlik, veritabanı, arayüz)
+        run: node tests/run-all.mjs
+      - name: CDN kütüphanelerinin bütünlüğü (SRI)
+        run: node tests/check-sri.mjs
+```
 
 **Görsel kontrol:** Katılımcı ve yönetici ekranları masaüstünde (1200 px) ve telefonda (390 px) örnek verilerle incelendi.
 
