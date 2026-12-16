@@ -6,7 +6,7 @@ Bu klasöre Canva'dan dışa aktarılmış **özgün** PNG logolar konur. Dosya 
 |---|---|---|
 | `club-light.png` | G.K Yeni Logo – Dikey & Yatay, sayfa 3 (renkli, yatay) | Üst alan (katılımcı ve yönetici) |
 | `project-light.png` | Kırılgan Zincir … Dikey & Yatay Logo, sayfa 2 (renkli, yatay) | Üst alan (katılımcı ve yönetici) |
-| `joint-light.png` | G.K X Kırılgan Zincir Logo Şablonu, sayfa 4 (paydaş şeridi) | Katılımcı sayfasının altı |
+| `joint-light.png` | G.K X Kırılgan Zincir Logo Şablonu, sayfa 1, ilk satır (GSB, ÜNİDES, Munzur Üniversitesi, Munzur Gastronomi Kulübü) | Katılımcı sayfasının altı |
 | `club-dark.png` | G.K Yeni Logo – Dikey & Yatay, sayfa 16 (beyaz, yatay) | Koyu zemin önizlemesi (Ayarlar) |
 | `project-dark.png` | Kırılgan Zincir … Dikey & Yatay Logo, sayfa 10 (beyaz, yatay) | Koyu zemin önizlemesi (Ayarlar) |
 | `project-vertical.png` | Kırılgan Zincir … Dikey & Yatay Logo, sayfa 1 (renkli, dikey) | Yedek (kullanılmıyor) |
