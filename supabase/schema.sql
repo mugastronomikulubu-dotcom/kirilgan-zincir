@@ -115,7 +115,7 @@ $$ select upper(translate(coalesce(t, ''), 'çğıiöşüâîû', 'ÇĞIİÖŞÜ
 -- JavaScript \s ile aynı boşluk karakterleri
 create or replace function public.kz_ws() returns text
 language sql immutable set search_path = public, pg_temp as
-$$ select '[\t\n\u000b\f\r    -     　﻿]+' $$;
+$$ select '[\t\n\x0b\f\r \xa0\x1680\x2000-\x200a\x2028\x2029\x202f\x205f\x3000\xfeff]+' $$;
 
 create or replace function public.kz_collapse(t text) returns text
 language sql immutable set search_path = public, pg_temp as
