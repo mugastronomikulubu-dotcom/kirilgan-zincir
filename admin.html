@@ -38,7 +38,19 @@
       <div class="alert alert-error" id="login-err" role="alert" hidden></div>
       <button class="btn btn-primary" type="submit" id="login-btn">Giriş yap</button>
     </form>
-    <p class="back"><a href="index.html">← Katılımcı sayfası</a></p>
+    <p class="back"><button class="linkbtn" type="button" id="forgot-btn">Şifremi unuttum</button> · <a href="index.html">← Katılımcı sayfası</a></p>
+    <div class="alert" id="forgot-msg" role="status" hidden></div>
+  </main>
+
+  <main id="view-setpass" class="login" hidden>
+    <h1>Şifrenizi belirleyin</h1>
+    <p>Davet ya da şifre sıfırlama bağlantısıyla geldiniz. Yönetici paneline sonraki girişlerinizde kullanacağınız şifreyi belirleyin.</p>
+    <form id="setpass-form" novalidate>
+      <div class="field"><label for="sp-pass">Yeni şifre (en az 8 karakter)</label><input class="input" id="sp-pass" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="sp-pass2">Yeni şifre (tekrar)</label><input class="input" id="sp-pass2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="alert alert-error" id="setpass-err" role="alert" hidden></div>
+      <button class="btn btn-primary" type="submit" id="setpass-btn">Şifreyi kaydet</button>
+    </form>
   </main>
 
   <main id="view-denied" class="login" hidden>

@@ -144,10 +144,10 @@ Supabase'te **özel alan adı** (custom domain) kullanırsanız `index.html` ve 
 
 ## Yönetici hesabı
 
-1. Supabase → **Authentication → Users → Add user → Create new user**.
-   - E-posta ve güçlü bir şifre girin.
-   - **Auto Confirm User** seçeneğini işaretleyin.
-2. **SQL Editor** sayfasında şu komutu çalıştırın (e-postayı kendi adresinizle değiştirin):
+1. Supabase → **Authentication → URL Configuration** sayfasında **Site URL** alanına yönetici sayfasının adresini yazın (örn. `https://KULLANICI-ADINIZ.github.io/kirilgan-zincir/admin.html`) ve kaydedin. Davet ve şifre sıfırlama bağlantıları bu adrese döner.
+2. Supabase → **Authentication → Users → Add user → Send invitation** ile yöneticinin e-postasına davet gönderin. Kişi e-postadaki bağlantıya tıklayınca yönetici sayfasında **Şifrenizi belirleyin** ekranı açılır ve kendi şifresini belirler.
+   - Alternatif: **Create new user** ile e-posta ve şifreyi siz girin, **Auto Confirm User** seçeneğini işaretleyin.
+3. **SQL Editor** sayfasında şu komutu çalıştırın (e-postayı kendi adresinizle değiştirin):
 
    ```sql
    insert into public.admins (user_id)
@@ -155,9 +155,9 @@ Supabase'te **özel alan adı** (custom domain) kullanırsanız `index.html` ve 
    on conflict do nothing;
    ```
 
-3. Yayınlanan sitede `admin.html` sayfasını açın (katılımcı sayfasının altında **Yönetici girişi** bağlantısı var) ve giriş yapın.
+4. Yayınlanan sitede `admin.html` sayfasını açın (katılımcı sayfasının altında **Yönetici girişi** bağlantısı var) ve giriş yapın.
 
-**Birden fazla yönetici** için aynı iki adımı her kişi için tekrarlayın.
+**Birden fazla yönetici** için 2. ve 3. adımları her kişi için tekrarlayın.
 
 **Yöneticiyi kaldırmak** için:
 
@@ -165,7 +165,7 @@ Supabase'te **özel alan adı** (custom domain) kullanırsanız `index.html` ve 
 delete from public.admins where user_id = (select id from auth.users where email = 'eski@ornek.edu.tr');
 ```
 
-**Şifre sıfırlama:** Authentication → Users → kullanıcı → **Send password recovery**, ya da kullanıcıyı silip yeniden oluşturun. Yeniden oluşturduysanız 2. adımı tekrarlayın.
+**Şifre sıfırlama:** Yönetici giriş ekranında e-postayı yazıp **Şifremi unuttum** bağlantısına basın (ya da Supabase'te Authentication → Users → kullanıcı → **Send password recovery**). E-postadaki bağlantı yönetici sayfasında yeni şifre ekranını açar.
 
 ## GitHub Pages'te yayınlama
 
@@ -344,7 +344,7 @@ createdb kz                 # boş veritabanı
 node tests/run-all.mjs      # PGHOST / PGPORT / PGUSER ortam değişkenleriyle
 ```
 
-**Çalıştırılan testler: 115 / 115 başarılı.** Ayrıntılı liste için teslim notuna bakın. Özet:
+**Çalıştırılan testler: 122 / 122 başarılı.** Ayrıntılı liste için teslim notuna bakın. Özet:
 
 - **İstemci–sunucu eşliği (7):** 400 rastgele yanıtta puanlar, metin katkıları, eşleşen kelimeler ve atama sonuçları birebir aynı. Türkçe büyük/küçük harf normalizasyonu da aynı.
 - **Veritabanı (62):**
@@ -353,7 +353,7 @@ node tests/run-all.mjs      # PGHOST / PGPORT / PGUSER ortam değişkenleriyle
   - RLS: anon ve yönetici olmayan kullanıcı tabloları okuyamaz ya da yazamaz, kendini yönetici yapamaz.
   - Düzenleme (atama korunarak ve yeniden atanarak), manuel değişiklik, silme onayı, sıfırlama.
   - Ayarlar, kayıt kodu, logo yolu doğrulaması, depolama politikaları, işlem geçmişi.
-- **Arayüz (46):** Gerçek HTML ve JS gerçek veritabanına bağlanarak (jsdom) sınandı.
+- **Arayüz (53):** Gerçek HTML ve JS gerçek veritabanına bağlanarak (jsdom) sınandı.
   - Form doğrulamaları ve kayıt.
   - Sayfa yenilenince sonucun korunması.
   - Bağlantı kesilince hata mesajı ve "Yeniden dene".
@@ -362,6 +362,7 @@ node tests/run-all.mjs      # PGHOST / PGPORT / PGUSER ortam değişkenleriyle
   - CSV (BOM, formül koruması) ve Excel (3 sayfa, formülsüz).
   - Kayıt kapatma, kayıt kodu.
   - Logo yükleme (tür/boyut sınırları), işlem geçmişi, sıfırlama, çıkış.
+  - Davet ve şifre sıfırlama bağlantısıyla şifre belirleme, "Şifremi unuttum".
 
 ### Otomatik testler (GitHub Actions) — isteğe bağlı, elle eklenir
 
@@ -435,6 +436,7 @@ Kurulumdan sonra [Sorun giderme](#sorun-giderme) bölümündeki kısa kontrol li
 | "Uygulama henüz yapılandırılmadı" | `js/config.js` boş ya da hatalı. URL `https://` ile başlamalı. |
 | "Kayıt sistemine ulaşılamadı" | Supabase projesi duraklatılmış olabilir (ücretsiz planda 7 gün hareketsizlikten sonra). Panelden **Restore** düğmesine basın. URL'yi ve anahtarı kontrol edin. |
 | Yönetici girişinde "Yetki yok" | `insert into public.admins …` komutu çalıştırılmamış ya da e-posta farklı yazılmış. |
+| Davet bağlantısı `localhost` adresine gidiyor | Authentication → URL Configuration → **Site URL** ayarlanmamış (bkz. Yönetici hesabı, 1. adım). Daveti yeniden gönderin. |
 | "E-posta adresi ya da şifre hatalı" | Kullanıcı oluşturulurken **Auto Confirm** işaretlenmemiş olabilir. Authentication → Users sayfasından onaylayın. |
 | Logo yüklenmiyor | `schema.sql` tam çalışmamış olabilir; `logos` kovası Storage sayfasında görünmeli. Dosya 2 MB'tan küçük ve PNG/JPEG/WEBP olmalı. |
 | Sayfa eski görünüyor | Tarayıcı önbelleği: `Ctrl+F5`. |
