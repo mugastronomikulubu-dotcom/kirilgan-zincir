@@ -80,6 +80,7 @@ check("Kayıt formu açılıyor ve kalan yer görünüyor", await waitFor(() => 
 $(w, "#logo-club").dispatchEvent(new w.Event("error"));
 check("Logo dosyası yoksa kırık görsel yerine alan gizlenir", $(w, "#logo-club").hidden === true && $(w, ".brand .sep").hidden === true);
 $(w, "#logo-club").hidden = false; $(w, ".brand .sep").hidden = false;
+check("Alt bilgide ÜNİDES destek ifadesi var", /T\.C\. Gençlik ve Spor Bakanlığı ÜNİDES “Çevre ve İklim” Özel Çağrı Döneminde kabul görmüştür ve desteklenmektedir\./.test(txt(w, ".footer .support")));
 check("Logolar sayfa üstünde (kulüp + proje) ve altta (ortak)", $(w, "#logo-club").getAttribute("src").endsWith("club-light.png") && $(w, "#logo-project").getAttribute("src").endsWith("project-light.png") && !$(w, "#logo-joint").hidden);
 type(w, "#f-name", "Elif"); type(w, "#f-class", "11-B"); submit(w, "#step1");
 check("Tek kelimelik ad: alanın altında açık hata", !vis(w, "#step2") && /soyadınızı/.test(txt(w, "#f-name-err")) && $(w, "#f-name").getAttribute("aria-invalid") === "true");
