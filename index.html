@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="Kırılgan Zincir: Gıda, İklim ve Ortak Karar Simülasyonu katılımcı kaydı.">
+  <title>Kırılgan Zincir – Katılımcı Kaydı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img data-logo id="logo-club" src="assets/logos/club-light.png" alt="Munzur Gastronomi Kulübü" width="621" height="246">
+        <span class="sep" aria-hidden="true"></span>
+        <img data-logo id="logo-project" src="assets/logos/project-light.png" alt="Kırılgan Zincir: Gıda, İklim ve Ortak Karar Simülasyonu" width="721" height="221">
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="main">
+    <div class="lead">
+      <h1>Simülasyona katılım</h1>
+      <p>Bilgilerinizi yazın ve gündelik hayattan iki kısa soruyu yanıtlayın. Yanıtlarınıza göre simülasyondaki rolünüz belirlenir.</p>
+    </div>
+
+    <ol class="steps" id="steps" aria-label="Kayıt adımları">
+      <li data-step="1" aria-current="step">1 · Bilgiler</li>
+      <li data-step="2">2 · Sorular</li>
+      <li data-step="3">3 · Sonuç</li>
+    </ol>
+
+    <div id="notice" role="alert" hidden></div>
+
+    <div class="loading" id="loading"><span class="spinner" aria-hidden="true"></span><span>Yükleniyor…</span></div>
+
+    <form id="step1" novalidate hidden>
+      <div class="row2">
+        <div class="field">
+          <label for="f-name">Ad soyad</label>
+          <input class="input" id="f-name" name="name" autocomplete="name" maxlength="80" required aria-describedby="f-name-err">
+          <span class="hint" id="f-name-err"></span>
+        </div>
+        <div class="field">
+          <label for="f-class">Sınıf</label>
+          <input class="input" id="f-class" name="class" maxlength="30" required placeholder="Örn. 11-B" aria-describedby="f-class-err">
+          <span class="hint" id="f-class-err"></span>
+        </div>
+      </div>
+      <div class="field" id="code-field" hidden>
+        <label for="f-code">Kayıt kodu</label>
+        <input class="input" id="f-code" name="code" autocomplete="off" maxlength="64" aria-describedby="f-code-hint">
+        <span class="hint" id="f-code-hint">Kodu simülasyon yöneticisi paylaşır.</span>
+      </div>
+      <div class="actions">
+        <span class="meta" id="remaining"></span>
+        <button class="btn btn-primary" type="submit">Devam et</button>
+      </div>
+    </form>
+
+    <form id="step2" novalidate hidden>
+      <div id="questions"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="back">Geri</button>
+        <button class="btn btn-primary" type="submit" id="submit">Kaydı tamamla</button>
+      </div>
+    </form>
+
+    <section id="step3" class="result" hidden tabindex="-1" aria-live="polite">
+      <p class="eyebrow">Kaydınız tamamlandı. Simülasyondaki rolünüz:</p>
+      <p class="actor" id="r-actor"></p>
+      <div class="bar" id="r-bar" aria-hidden="true"></div>
+      <p class="desc" id="r-desc"></p>
+      <dl>
+        <dt>Kayıt no</dt><dd id="r-reg"></dd>
+        <dt>Ad soyad</dt><dd id="r-name"></dd>
+        <dt>Sınıf</dt><dd id="r-class"></dd>
+      </dl>
+      <p class="meta">Bu ekranı kapatabilirsiniz. Aynı cihazdan sayfayı yeniden açtığınızda kaydınız burada görünür.</p>
+      <div class="actions"><button class="btn btn-quiet" type="button" id="another">Bu cihazdan başka bir katılımcı kaydet</button></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <img class="joint" id="logo-joint" src="assets/logos/joint-light.png" alt="Proje paydaşları: T.C. Gençlik ve Spor Bakanlığı, ÜNİDES, Munzur Üniversitesi, Munzur Gastronomi Kulübü ve Kırılgan Zincir" width="675" height="123">
+      <div>
+        <small>Yerleştirme, şeffaf kurallara dayalı bir simülasyon aracıdır; psikolojik ölçüm değildir.</small><br>
+        <a href="admin.html">Yönetici girişi</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

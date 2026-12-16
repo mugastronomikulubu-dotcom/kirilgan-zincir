@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Kırılgan Zincir – Yönetici Paneli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="admin">
+  <script src="js/frame-guard.js"></script>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img data-logo id="logo-project" src="assets/logos/project-light.png" alt="Kırılgan Zincir" width="721" height="221">
+        <span class="sep" aria-hidden="true"></span>
+        <img data-logo id="logo-club" src="assets/logos/club-light.png" alt="Munzur Gastronomi Kulübü" width="621" height="246">
+      </div>
+      <span class="admin-title">Yönetici paneli</span>
+      <span class="spacer"></span>
+      <div class="who" id="who" hidden><span id="who-email"></span><button class="btn btn-sm" type="button" id="logout">Çıkış</button></div>
+    </div>
+  </header>
+
+  <div id="notice" class="shell" hidden></div>
+
+  <main id="view-login" class="login" hidden>
+    <h1>Yönetici girişi</h1>
+    <p>Bu bölüm yalnızca simülasyon yöneticileri içindir. Katılımcıların giriş yapmasına gerek yoktur.</p>
+    <form id="login-form" novalidate>
+      <div class="field"><label for="l-email">E-posta</label><input class="input" id="l-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="l-pass">Şifre</label><input class="input" id="l-pass" type="password" autocomplete="current-password" required></div>
+      <div class="alert alert-error" id="login-err" role="alert" hidden></div>
+      <button class="btn btn-primary" type="submit" id="login-btn">Giriş yap</button>
+    </form>
+    <p class="back"><a href="index.html">← Katılımcı sayfası</a></p>
+  </main>
+
+  <main id="view-denied" class="login" hidden>
+    <h1>Yetki yok</h1>
+    <p>Giriş yaptığınız hesap yönetici olarak tanımlı değil. Yönetici hesabı veritabanında tanımlanmalıdır (README → Yönetici hesabı).</p>
+    <button class="btn" type="button" id="denied-logout">Çıkış yap</button>
+  </main>
+
+  <main id="view-app" class="shell" hidden>
+    <nav class="tabs" role="tablist" aria-label="Yönetici bölümleri">
+      <button role="tab" id="tab-ozet" aria-controls="panel-ozet" aria-selected="true">Genel bakış</button>
+      <button role="tab" id="tab-liste" aria-controls="panel-liste" aria-selected="false">Katılımcılar</button>
+      <button role="tab" id="tab-gecmis" aria-controls="panel-gecmis" aria-selected="false">İşlem geçmişi</button>
+      <button role="tab" id="tab-ayarlar" aria-controls="panel-ayarlar" aria-selected="false">Ayarlar</button>
+    </nav>
+
+    <section id="panel-ozet" role="tabpanel" aria-labelledby="tab-ozet">
+      <div class="kpis">
+        <div class="kpi"><b id="k-total">–</b><span>Kayıtlı katılımcı</span></div>
+        <div class="kpi"><b id="k-free">–</b><span>Kalan kapasite</span></div>
+        <div class="kpi"><b id="k-full">–</b><span>Kontenjanı dolan aktör</span></div>
+        <div class="kpi"><b id="k-open">–</b><span>Kayıt durumu</span></div>
+      </div>
+      <h2 class="section-title">Aktörlere göre dağılım</h2>
+      <ul class="dist" id="dist"></ul>
+      <p class="meta" id="dist-note"></p>
+    </section>
+
+    <section id="panel-liste" role="tabpanel" aria-labelledby="tab-liste" hidden>
+      <div class="toolbar">
+        <label class="visually-hidden" for="q">Ara</label>
+        <input class="input" id="q" type="search" placeholder="Ad, sınıf veya kayıt no ara">
+        <label class="visually-hidden" for="f-actor">Aktör</label>
+        <select class="input" id="f-actor"><option value="">Tüm aktörler</option></select>
+        <label class="visually-hidden" for="f-type">Atama türü</label>
+        <select class="input" id="f-type">
+          <option value="">Tüm atamalar</option>
+          <option value="davranissal">İlk tercihine atanan</option>
+          <option value="kontenjan">Kontenjan nedeniyle kaydırılan</option>
+          <option value="manuel">Manuel değiştirilen</option>
+        </select>
+        <span class="grow"></span>
+        <button class="btn btn-sm" type="button" id="exp-csv">CSV</button>
+        <button class="btn btn-sm" type="button" id="exp-xlsx">Excel</button>
+      </div>
+      <div class="table-wrap">
+        <table class="stack">
+          <thead><tr><th>No</th><th>Ad soyad</th><th>Sınıf</th><th>Aktör</th><th>İlk tercih</th><th>Atama</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="rows-empty" hidden></div>
+      </div>
+      <p class="meta" id="list-meta"></p>
+    </section>
+
+    <section id="panel-gecmis" role="tabpanel" aria-labelledby="tab-gecmis" hidden>
+      <div class="toolbar">
+        <label class="visually-hidden" for="log-filter">İşlem türü</label>
+        <select class="input" id="log-filter">
+          <option value="">Tüm işlemler</option>
+          <option value="kayit">Kayıt</option>
+          <option value="duzenleme">Düzenleme</option>
+          <option value="manuel_atama">Manuel aktör değişikliği</option>
+          <option value="silme">Silme</option>
+          <option value="ayar">Ayarlar</option>
+          <option value="sifirlama">Sıfırlama</option>
+        </select>
+      </div>
+      <ul class="log" id="log"></ul>
+      <p class="meta" id="log-meta"></p>
+    </section>
+
+    <section id="panel-ayarlar" role="tabpanel" aria-labelledby="tab-ayarlar" hidden>
+      <div class="settings">
+        <section>
+          <h2>Kayıt durumu</h2>
+          <p class="meta">Kapalıyken katılımcı sayfası yeni kayıt almaz.</p>
+          <label class="switch"><input type="checkbox" id="s-open"> <span id="s-open-label">Kayıtlar açık</span></label>
+        </section>
+        <section>
+          <h2>Kayıt kodu</h2>
+          <p class="meta" id="s-code-state">Kod tanımlıysa katılımcılar kayıt sırasında bu kodu yazmak zorundadır. Kötü niyetli toplu kayıtlara karşı önerilir (en az 6 karakter).</p>
+          <form class="inline-form" id="s-code-form" novalidate>
+            <label class="visually-hidden" for="s-code">Yeni kayıt kodu</label>
+            <input class="input" id="s-code" autocomplete="off" minlength="6" maxlength="64" placeholder="Yeni kayıt kodu">
+            <button class="btn btn-sm" type="submit">Kodu kaydet</button>
+            <button class="btn btn-sm btn-quiet" type="button" id="s-code-clear">Kodu kaldır</button>
+          </form>
+        </section>
+        <section>
+          <h2>Logolar</h2>
+          <p class="meta">Canva'dan dışa aktarılmış PNG, JPEG veya WEBP dosyaları (en fazla 2 MB). Dosyalar olduğu gibi gösterilir. Yüklenmemiş alanlarda projeyle gelen logolar kullanılır.</p>
+          <div id="logo-slots"></div>
+        </section>
+        <section>
+          <h2>Tüm kayıtları sil</h2>
+          <p class="meta">Simülasyonu baştan başlatmak için bütün katılımcıları siler ve kayıt numaralarını sıfırlar. Geri alınamaz; önce Excel yedeği alın.</p>
+          <button class="btn btn-danger" type="button" id="s-reset">Tüm kayıtları sil…</button>
+        </section>
+      </div>
+    </section>
+    <p class="meta" id="sync"></p>
+  </main>
+
+  <div id="drawer-root"></div>
+
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
