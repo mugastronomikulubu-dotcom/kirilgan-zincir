@@ -1,5 +1,5 @@
 // CSV ve Excel dışa aktarma
-import { ACTORS, QUESTIONS, CHOICES, actor } from "./assignment.js";
+import { ACTORS, QUESTIONS, CHOICES, actor, CAPACITY, TOTAL_CAPACITY } from "./assignment.js";
 import { fmtDate } from "./dom.js";
 
 const CH = Object.fromEntries(CHOICES.map(c => [c.id, c.label]));
@@ -74,7 +74,7 @@ export async function exportXLSX(list, log) {
   XLSX.utils.book_append_sheet(wb, ws, "Katılımcılar");
   const counts = Object.fromEntries(ACTORS.map(a => [a.id, list.filter(p => p.assigned === a.id).length]));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Aktör", "Atanan", "Kontenjan", "Boş"],
-    ...ACTORS.map(a => [a.name, counts[a.id], 6, 6 - counts[a.id]]), ["Toplam", list.length, 30, 30 - list.length]]), "Dağılım");
+    ...ACTORS.map(a => [a.name, counts[a.id], CAPACITY, CAPACITY - counts[a.id]]), ["Toplam", list.length, TOTAL_CAPACITY, TOTAL_CAPACITY - list.length]]), "Dağılım");
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Tarih", "Kayıt No", "İşlemi yapan", "İşlem", "Açıklama"],
     ...(log || []).map(l => [fmtDate(l.at), l.reg_no ?? "", l.actor_kind === "yonetici" ? (l.actor_email || "Yönetici") : "Katılımcı", l.action, safeCell(l.summary)])]), "İşlem Geçmişi");
   const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });

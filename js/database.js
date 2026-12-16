@@ -25,7 +25,7 @@ const MESSAGES = {
   KZ_CODE: "Kayıt kodu hatalı. Kodu simülasyon yöneticisinden alabilirsiniz.",
   KZ_FORBIDDEN: "Bu işlem için yönetici yetkisi gerekiyor.",
   KZ_NOT_FOUND: "Kayıt bulunamadı; başka bir yönetici silmiş olabilir.",
-  KZ_CAPACITY: "Seçilen aktörün kontenjanı dolu (6/6)."
+  KZ_CAPACITY: "Seçilen aktörün kontenjanı dolu."
 };
 
 export class AppError extends Error {

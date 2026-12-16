@@ -172,7 +172,7 @@ async function loadStatus(quiet) {
     applyLogos(s.logos, { club_light: $("#logo-club"), project_light: $("#logo-project"), joint_light: $("#logo-joint") });
     if (quiet) return;
     if (!s.registration_open) return blockPage("Kayıtlar şu anda kapalı. Simülasyon yöneticisi kayıtları açtığında bu sayfadan kayıt olabilirsiniz.");
-    if (s.remaining <= 0) return blockPage("Simülasyonun 30 kişilik kontenjanı doldu. Yeni kayıt alınmıyor.");
+    if (s.remaining <= 0) return blockPage(`Simülasyonun ${s.capacity_total} kişilik kontenjanı doldu. Yeni kayıt alınmıyor.`);
     $("#code-field").hidden = !s.code_required;
     $("#remaining").textContent = `Kalan yer: ${s.remaining} / ${s.capacity_total}`;
     showStep(1);

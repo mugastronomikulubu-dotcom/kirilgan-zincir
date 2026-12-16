@@ -4,7 +4,7 @@
 // kz_config() fonksiyonunu da aynı değerlerle günceller.
 // >>> KZ_CONFIG
 export const CONFIG = {
-  "capacity": 6,
+  "capacity": 5,
   "actors": [
     {
       "id": "uretici",
