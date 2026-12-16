@@ -59,19 +59,19 @@ check("Kullanıcı kendini yönetici yapamaz", await tryErr(() => usr("insert in
 check("Yönetici bütün kayıtları görür", (await adm("select count(*)::int n from public.participants")).rows[0].n === 2);
 check("is_admin(): yönetici true, kullanıcı false", (await adm("select public.is_admin() a")).rows[0].a === true && (await usr("select public.is_admin() a")).rows[0].a === false);
 const pub = (await as(p, "anon", null, "select public.get_public_status() s")).rows[0].s;
-check("Herkese açık durum yalnızca toplamları verir", pub.total === 2 && pub.remaining === 28 && !("counts" in pub) && pub.code_required === false, pub);
+check("Herkese açık durum yalnızca toplamları verir", pub.total === 2 && pub.remaining === 23 && !("counts" in pub) && pub.code_required === false, pub);
 
-// 4. Eşzamanlı 40 kayıt (aynı profil) → 30 sınırı ve aktör başına 6
+// 4. Eşzamanlı 40 kayıt (aynı profil) → 25 sınırı ve aktör başına 5
 const results = await Promise.all(Array.from({ length: 40 }, (_, i) =>
   reg(`Kişi${i} Test`, `12-${i % 4}`, "hayir", "evet").then(r => ({ ok: true, r }), e => ({ ok: false, e: errCode(e) }))));
 const counts = Object.fromEntries((await p.query("select assigned, count(*)::int n from public.participants group by 1")).rows.map(r => [r.assigned, r.n]));
 const total = Object.values(counts).reduce((a, b) => a + b, 0);
-check("Eşzamanlı kayıtta toplam 30'u geçmez", total === 30, counts);
-check("Eşzamanlı kayıtta hiçbir aktör 6'yı geçmez", Object.values(counts).every(n => n === 6), counts);
-check("Fazla 12 kayıt 'kontenjan doldu' ile reddedildi", results.filter(x => !x.ok).length === 12 && results.filter(x => !x.ok).every(x => x.e === "KZ_FULL"));
+check("Eşzamanlı kayıtta toplam 25'i geçmez", total === 25, counts);
+check("Eşzamanlı kayıtta hiçbir aktör 5'i geçmez", Object.values(counts).every(n => n === 5), counts);
+check("Fazla 15 kayıt 'kontenjan doldu' ile reddedildi", results.filter(x => !x.ok).length === 15 && results.filter(x => !x.ok).every(x => x.e === "KZ_FULL"));
 const shifted = (await p.query("select count(*)::int n from public.participants where first_choice='kamu' and assigned<>'kamu' and assignment_type='kontenjan'")).rows[0].n;
 check("Kamu dolunca ikinci uygun aktöre atandı; ilk tercih ayrı saklandı", shifted > 0, `${shifted} kişi`);
-check("Kayıt numaraları benzersiz ve ardışık", (await p.query("select count(distinct reg_no)::int d, max(reg_no) m from public.participants")).rows[0].d === 30);
+check("Kayıt numaraları benzersiz ve ardışık", (await p.query("select count(distinct reg_no)::int d, max(reg_no) m from public.participants")).rows[0].d === 25);
 check("Doluyken yeni kayıt reddedilir", await tryErr(() => reg("Geç Kalan", "9-Z", "evet", "evet")) === "KZ_FULL");
 
 // 5. Yönetici işlemleri

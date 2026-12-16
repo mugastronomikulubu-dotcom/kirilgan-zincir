@@ -76,7 +76,7 @@ await waitFor(() => vis(w, "#notice"));
 check("Yapılandırılmamışsa açık bir uyarı gösterilir", /yapılandırılmadı/.test(txt(w, "#notice")));
 
 w = open("index.html");
-check("Kayıt formu açılıyor ve kalan yer görünüyor", await waitFor(() => vis(w, "#step1")) && /30 \/ 30/.test(txt(w, "#remaining")), txt(w, "#remaining"));
+check("Kayıt formu açılıyor ve kalan yer görünüyor", await waitFor(() => vis(w, "#step1")) && /25 \/ 25/.test(txt(w, "#remaining")), txt(w, "#remaining"));
 $(w, "#logo-club").dispatchEvent(new w.Event("error"));
 check("Logo dosyası yoksa kırık görsel yerine alan gizlenir", $(w, "#logo-club").hidden === true && $(w, ".brand .sep").hidden === true);
 $(w, "#logo-club").hidden = false; $(w, ".brand .sep").hidden = false;
@@ -134,8 +134,8 @@ check("Yönetici olmayan hesap paneli göremez (sunucu is_admin() = false)", awa
 $(a, "#denied-logout").click();
 await waitFor(() => vis(a, "#view-login"));
 type(a, "#l-email", ADMIN.email); type(a, "#l-pass", ADMIN.password); submit(a, "#login-form");
-check("Yönetici girişi panel açar", await waitFor(() => vis(a, "#view-app") && txt(a, "#k-total") === "4 / 30"), txt(a, "#k-total"));
-check("Genel bakış: kalan kapasite ve dağılım", txt(a, "#k-free") === "26" && a.document.querySelectorAll("#dist li").length === 5);
+check("Yönetici girişi panel açar", await waitFor(() => vis(a, "#view-app") && txt(a, "#k-total") === "4 / 25"), txt(a, "#k-total"));
+check("Genel bakış: kalan kapasite ve dağılım", txt(a, "#k-free") === "21" && a.document.querySelectorAll("#dist li").length === 5);
 $(a, "#tab-liste").click();
 check("Katılımcı listesi 4 kayıt", a.document.querySelectorAll("#rows tr").length === 4);
 type(a, "#q", "elif");
