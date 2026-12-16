@@ -166,7 +166,7 @@ export const CONFIG = {
         "ithalat",
         "pazar",
         "ticaret",
-        "tücar",
+        "tüccar",
         "aracı",
         "kâr",
         "kar marj",
