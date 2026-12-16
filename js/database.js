@@ -9,6 +9,9 @@ export const SUPABASE_URL = String(cfg.supabaseUrl || "").replace(/\/+$/, "");
 /** Supabase kütüphanesi (CDN) yüklenemediyse true */
 export const libraryMissing = !(window.supabase && typeof window.supabase.createClient === "function");
 
+/** Davet ya da şifre sıfırlama bağlantısıyla mı gelindi? (Supabase adres satırını işleyip temizlemeden önce okunur) */
+export const authLinkType = (/[#&?]type=(invite|recovery)(?:&|$)/.exec(location.hash + "&" + location.search) || [])[1] || null;
+
 export const supabase = configured && !libraryMissing
   ? window.supabase.createClient(SUPABASE_URL, cfg.supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: "kz-admin-auth" }

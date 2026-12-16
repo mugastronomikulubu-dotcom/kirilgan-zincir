@@ -1,17 +1,17 @@
 // Yönetici paneli
 import { $, $$, h, clear, toast, confirmDialog, fmtDate } from "./dom.js";
-import { configured, libraryMissing, LIBRARY_MESSAGE, supabase, rpc, select, toAppError, applyLogos, guardLogos, logoUrl, LOGO_SLOTS, LOGO_VARIANTS } from "./database.js";
-import { currentSession, signIn, signOut, isAdmin, onAuthChange } from "./auth.js";
+import { configured, libraryMissing, authLinkType, LIBRARY_MESSAGE, supabase, rpc, select, toAppError, applyLogos, guardLogos, logoUrl, LOGO_SLOTS, LOGO_VARIANTS } from "./database.js";
+import { currentSession, signIn, signOut, isAdmin, onAuthChange, setPassword, sendReset } from "./auth.js";
 import { ACTORS, QUESTIONS, CHOICES, CAPACITY, TOTAL_CAPACITY, DIMS, actor, normName, validatePerson, validateAnswers, MAX_TEXT } from "./assignment.js";
 import { exportCSV, exportXLSX, TYPE } from "./export.js";
 
 const CH = Object.fromEntries(CHOICES.map(c => [c.id, c.label]));
 const ACTION = { kayit: "Kayıt", duzenleme: "Düzenleme", manuel_atama: "Manuel aktör değişikliği", silme: "Silme", ayar: "Ayarlar", sifirlama: "Sıfırlama" };
-const S = { participants: [], log: [], settings: null, selected: null, drawerMode: "view", loaded: false, timer: null, email: "" };
+const S = { participants: [], log: [], settings: null, selected: null, drawerMode: "view", loaded: false, timer: null, email: "", needPassword: false };
 
 /* ---------- Genel ---------- */
 function show(view) {
-  for (const v of ["login", "denied", "app"]) $("#view-" + v).hidden = v !== view;
+  for (const v of ["login", "setpass", "denied", "app"]) $("#view-" + v).hidden = v !== view;
   $("#who").hidden = view === "login";
 }
 function notice(text, retry) {
@@ -393,6 +393,33 @@ $("#login-form").addEventListener("submit", async e => {
   catch (ex) { err.textContent = toAppError(ex).message; err.hidden = false; }
   finally { btn.disabled = false; btn.textContent = "Giriş yap"; }
 });
+/* ---------- Şifre belirleme (davet / şifre sıfırlama bağlantısı) ---------- */
+$("#setpass-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("#setpass-err"), btn = $("#setpass-btn");
+  err.hidden = true;
+  const p1 = $("#sp-pass").value, p2 = $("#sp-pass2").value;
+  if (p1.length < 8) { err.textContent = "Şifre en az 8 karakter olmalı."; err.hidden = false; return; }
+  if (p1 !== p2) { err.textContent = "İki şifre aynı değil."; err.hidden = false; return; }
+  btn.disabled = true; btn.textContent = "Kaydediliyor…";
+  try {
+    await setPassword(p1);
+    $("#sp-pass").value = ""; $("#sp-pass2").value = "";
+    S.needPassword = false;
+    try { history.replaceState(null, "", location.pathname); } catch { /* adres satırı temizlenemese de sorun değil */ }
+    toast("Şifreniz kaydedildi.");
+    await boot();
+  } catch (ex) { err.textContent = ex instanceof Error && !ex.code ? ex.message : toAppError(ex).message; err.hidden = false; }
+  finally { btn.disabled = false; btn.textContent = "Şifreyi kaydet"; }
+});
+$("#forgot-btn").addEventListener("click", async () => {
+  const msg = $("#forgot-msg"), email = $("#l-email").value.trim();
+  msg.hidden = false; msg.className = "alert alert-info";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = "alert alert-error"; msg.textContent = "Önce e-posta adresinizi yazın."; $("#l-email").focus(); return; }
+  try { await sendReset(email); msg.textContent = "Bu adres kayıtlı bir yöneticiye aitse şifre sıfırlama bağlantısı gönderildi. E-postanızı kontrol edin."; }
+  catch (ex) { msg.className = "alert alert-error"; msg.textContent = toAppError(ex).message; }
+});
+
 async function logout() { clearInterval(S.timer); await signOut(); S.participants = []; S.log = []; S.settings = null; closeDrawer(); show("login"); }
 $("#logout").addEventListener("click", logout);
 $("#denied-logout").addEventListener("click", logout);
@@ -403,6 +430,7 @@ async function boot() {
   if (libraryMissing) { show("login"); $("#login-form").hidden = true; notice(LIBRARY_MESSAGE, () => location.reload()); return; }
   const session = await currentSession();
   if (!session) { show("login"); $("#l-email").focus(); return; }
+  if (S.needPassword) { show("setpass"); $("#sp-pass").focus(); return; }
   S.email = session.user?.email || ""; $("#who-email").textContent = S.email;
   let admin = false;
   try { admin = await isAdmin(); }
@@ -413,7 +441,11 @@ async function boot() {
   // Başka yöneticilerin ya da yeni katılımcıların değişikliklerini görmek için düzenli yenileme
   S.timer = setInterval(() => { if (!document.hidden && S.drawerMode === "view" && !document.querySelector("dialog[open]")) load(true); }, 20000);
 }
-onAuthChange(event => { if (event === "SIGNED_OUT") { clearInterval(S.timer); show("login"); } });
+onAuthChange(event => {
+  if (event === "SIGNED_OUT") { clearInterval(S.timer); show("login"); }
+  if (event === "PASSWORD_RECOVERY") { S.needPassword = true; boot(); }
+});
+S.needPassword = authLinkType !== null;
 guardLogos();
 selectTab("tab-ozet");
 boot();
